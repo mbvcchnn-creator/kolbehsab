@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+# بعد النشر: أضف السطر التالي بعد استبدال الرابط برابطك
+# Sitemap: https://USERNAME.github.io/calorie-app/sitemap.xml

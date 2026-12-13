@@ -1,0 +1,17 @@
+{
+  "name": "كل بحساب - حاسبة السعرات والماكروز",
+  "short_name": "كل بحساب",
+  "description": "سجل أكلك وتابع السعرات والماكروز يومياً، ويشتغل بدون إنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1714",
+  "theme_color": "#1f7a54",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- سياسة أمان المحتوى: ملفات التطبيق فقط، بدون سكربتات مضمنة أو مصادر خارجية -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>كل بحساب | حاسبة سعرات حرارية وماكروز بأكلات مصرية وعربية</title>
+  <meta name="description" content="كل بحساب: تطبيق مجاني لحساب السعرات الحرارية والماكروز (بروتين، كارب، دهون) بقاعدة أكلات مصرية وعربية وصحية، يعمل على الموبايل والكمبيوتر وبدون إنترنت.">
+  <meta name="keywords" content="حاسبة سعرات حرارية, حساب الماكروز, سعرات الأكل المصري, تطبيق دايت, بروتين كارب دهون">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:title" content="كل بحساب | حاسبة سعرات حرارية وماكروز بأكلات مصرية وعربية">
+  <meta property="og:description" content="سجل أكلك وتابع السعرات والماكروز يومياً. مجاني وبدون تسجيل وبياناتك على جهازك فقط.">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#1f7a54">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="كل بحساب">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1><span class="logo" aria-hidden="true"></span>كل بحساب</h1>
+    <nav class="tabs" aria-label="أقسام التطبيق">
+      <button type="button" data-view="today" class="active">اليوم</button>
+      <button type="button" data-view="foods">الأكلات</button>
+      <button type="button" data-view="settings">الإعدادات</button>
+    </nav>
+    <div class="row"><button type="button" id="installBtn" class="btn primary" hidden>تثبيت التطبيق</button><button type="button" id="themeBtn" class="btn ghost"></button></div>
+  </header>
+
+  <main>
+    <noscript><p class="card">التطبيق يحتاج تفعيل JavaScript.</p></noscript>
+
+    <!-- صفحة اليوم -->
+    <section id="view-today" class="view">
+      <div class="datebar card">
+        <button type="button" id="prevDay" class="btn ghost">السابق</button>
+        <div class="date-center">
+          <strong id="dateLabel"></strong>
+          <input type="date" id="datePicker" aria-label="اختار التاريخ">
+        </div>
+        <button type="button" id="nextDay" class="btn ghost">التالي</button>
+      </div>
+
+      <div class="dashboard">
+        <div class="card summary">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" class="ring-bg"/>
+              <circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg" transform="rotate(-90 60 60)"/>
+            </svg>
+            <div class="ring-text">
+              <strong id="remainingValue">0</strong>
+              <span id="remainingLabel">سعرة متبقية</span>
+            </div>
+          </div>
+          <dl class="stats">
+            <div><dt>المستهلك</dt><dd id="eatenValue">0</dd></div>
+            <div><dt>الهدف</dt><dd id="goalValue">0</dd></div>
+          </dl>
+        </div>
+
+        <div class="card">
+          <h2>الماكروز</h2>
+          <div id="macros"></div>
+        </div>
+
+        <div class="card">
+          <h2>آخر 7 أيام</h2>
+          <div id="weekChart" class="week"></div>
+          <p id="weekNote" class="muted small"></p>
+        </div>
+      </div>
+
+      <div id="meals" class="meals"></div>
+    </section>
+
+    <!-- صفحة الأكلات -->
+    <section id="view-foods" class="view" hidden>
+      <div class="card">
+        <div class="row between">
+          <h2>قاعدة بيانات الأكلات</h2>
+          <button type="button" id="newFoodBtn" class="btn primary">إضافة أكلة مخصصة</button>
+        </div>
+        <input type="search" id="foodSearch" placeholder="ابحث: فول، كشري، فراخ..." maxlength="60" aria-label="بحث في الأكلات">
+        <div id="mealFilters" class="chips"></div>
+        <div id="typeFilters" class="chips"></div>
+        <p class="muted small">القيم تقريبية لكل 100 جم (أو 100 مل)، وبتختلف حسب طريقة الطبخ وكمية الزيت والماركة.</p>
+        <ul id="foodList" class="food-list"></ul>
+      </div>
+    </section>
+
+    <!-- صفحة الإعدادات -->
+    <section id="view-settings" class="view" hidden>
+      <div class="grid-2">
+        <form id="goalsForm" class="card">
+          <h2>أهدافك اليومية</h2>
+          <label>السعرات<input type="number" name="calories" min="1200" max="6000" step="1" required></label>
+          <div class="fields-3">
+            <label>بروتين (جم)<input type="number" name="protein" min="0" max="500" step="1" required></label>
+            <label>كارب (جم)<input type="number" name="carbs" min="0" max="900" step="1" required></label>
+            <label>دهون (جم)<input type="number" name="fat" min="0" max="300" step="1" required></label>
+          </div>
+          <button class="btn primary">حفظ الأهداف</button>
+        </form>
+
+        <form id="calcForm" class="card">
+          <h2>احسب احتياجك</h2>
+          <div class="fields-2">
+            <label>النوع<select name="sex"><option value="male">ذكر</option><option value="female">أنثى</option></select></label>
+            <label>السن<input type="number" name="age" min="18" max="90" required></label>
+            <label>الوزن (كجم)<input type="number" name="weight" min="35" max="300" step="0.1" required></label>
+            <label>الطول (سم)<input type="number" name="height" min="120" max="230" required></label>
+          </div>
+          <label>النشاط
+            <select name="activity">
+              <option value="1.2">قليل الحركة</option>
+              <option value="1.375" selected>نشاط خفيف (1-3 أيام تمرين)</option>
+              <option value="1.55">نشاط متوسط (3-5 أيام)</option>
+              <option value="1.725">نشاط عالي (6-7 أيام)</option>
+            </select>
+          </label>
+          <label>هدفك
+            <select name="goal">
+              <option value="-400">تخسيس تدريجي</option>
+              <option value="0" selected>ثبات الوزن</option>
+              <option value="300">زيادة تدريجية</option>
+            </select>
+          </label>
+          <button class="btn primary">احسب</button>
+          <p class="muted small">للبالغين فقط، ونتيجة تقديرية (معادلة Mifflin-St Jeor). لا تغني عن الطبيب أو أخصائي التغذية، خصوصاً مع الحمل أو الرضاعة أو الأمراض المزمنة.</p>
+          <div id="calcResult" class="result" hidden>
+            <p id="calcText"></p>
+            <button type="button" id="applyCalc" class="btn">استخدم النتيجة كأهداف</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h2>بياناتك</h2>
+          <p class="muted">بياناتك محفوظة على هذا المتصفح فقط. صدّر نسخة احتياطية بشكل دوري.</p>
+          <div class="row">
+            <button type="button" id="exportBtn" class="btn primary">تصدير JSON</button>
+            <button type="button" id="importBtn" class="btn">استيراد JSON</button>
+            <button type="button" id="resetBtn" class="btn danger">مسح كل البيانات</button>
+          </div>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </section>
+    <footer class="about muted small">
+    <h2>عن كل بحساب</h2>
+    <p>كل بحساب تطبيق مجاني لحساب السعرات الحرارية والماكروز (بروتين وكارب ودهون) بقاعدة بيانات فيها أكلات مصرية وعربية مثل الفول والكشري والملوخية والمحشي، ومصادر البروتين والكارب والدهون الصحية. تسجل وجباتك اليومية، تتابع المتبقي من هدفك، وتصدّر بياناتك. بياناتك محفوظة على جهازك فقط. القيم تقريبية ولا تغني عن استشارة مختص.</p>
+  </footer>
+</main>
+
+  <!-- نافذة إضافة / تعديل وجبة -->
+  <dialog id="addDialog">
+    <div class="dialog-head">
+      <h2 id="addTitle">إضافة أكلة</h2>
+      <button type="button" class="btn ghost" data-close>إغلاق</button>
+    </div>
+    <div id="pickStep">
+      <input type="search" id="pickSearch" placeholder="ابحث عن أكلة..." maxlength="60" aria-label="بحث">
+      <label class="check"><input type="checkbox" id="pickAll"> اعرض كل الأقسام</label>
+      <ul id="pickList" class="food-list"></ul>
+      <button type="button" id="pickNew" class="btn">مش لاقيها؟ أضف أكلة جديدة</button>
+    </div>
+    <form id="qtyStep" hidden>
+      <h3 id="qtyName"></h3>
+      <div class="fields-2">
+        <label>الكمية<input type="number" id="qtyInput" min="0.1" max="5000" step="any" required></label>
+        <label>الوحدة<select id="qtyUnit"></select></label>
+      </div>
+      <label>الوجبة<select id="qtyMeal"></select></label>
+      <p id="qtyPreview" class="result" aria-live="polite"></p>
+      <div class="row">
+        <button class="btn primary" id="qtySave">إضافة</button>
+        <button type="button" class="btn" id="qtyBack">رجوع</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- نافذة الأكلة المخصصة -->
+  <dialog id="foodDialog">
+    <form id="foodForm">
+      <div class="dialog-head">
+        <h2 id="foodFormTitle">أكلة مخصصة</h2>
+        <button type="button" class="btn ghost" data-close>إغلاق</button>
+      </div>
+      <label>اسم الأكلة<input name="name" maxlength="60" required></label>
+      <div class="fields-2">
+        <label>القيم لكل<select name="unit"><option value="g">100 جم</option><option value="ml">100 مل</option></select></label>
+        <label>السعرات<input type="number" name="kcal" min="0" max="900" step="any" required></label>
+        <label>بروتين (جم)<input type="number" name="protein" min="0" max="100" step="any" required></label>
+        <label>كارب (جم)<input type="number" name="carbs" min="0" max="100" step="any" required></label>
+        <label>دهون (جم)<input type="number" name="fat" min="0" max="100" step="any" required></label>
+        <label>وزن الحصة (جم/مل)<input type="number" name="grams" min="1" max="2000" step="any" value="100" required></label>
+      </div>
+      <label>اسم الحصة<input name="serving" maxlength="30" value="حصة" required></label>
+      <fieldset><legend>الوجبات</legend><div id="foodMeals" class="chips"></div></fieldset>
+      <p id="foodError" class="error" role="alert"></p>
+      <button class="btn primary">حفظ</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden>
+    <span id="toastText"></span>
+    <button type="button" id="toastAction" class="btn" hidden>تراجع</button>
+  </div>
+
+  <script src="js/foods.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>
